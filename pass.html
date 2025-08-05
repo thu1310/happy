@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Nhập mật khẩu</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #f97fb1, #f6d365);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .container {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+    }
+    .side-image {
+      width: 250px;
+      height: 250px;
+      border-radius: 15px;
+      background: url('https://sf-static.upanhlaylink.com/img/image_2025080359a5df7030e7079fd0b99fa7b5aa2d7a.jpg') center/cover;
+      box-shadow: 0 0 10px rgba(2, 64, 236, 0.986);
+      border: 10px rgba(5, 8, 216, 0.959);
+    }
+    .main-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .input-box {
+      margin-bottom: 15px;
+    }
+    input[type="password"] {
+      padding: 10px 15px;
+      border-radius: 10px;
+      border: none;
+      width: 200px;
+      font-size: 16px;
+      text-align: center;
+    }
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 60px);
+      gap: 10px;
+    }
+    .keypad button {
+      width: 60px;
+      height: 60px;
+      font-size: 20px;
+      border-radius: 15px;
+      background: white;
+      border: 3px rgba(216, 5, 121, 0.959);
+      box-shadow: 0 2px 4px rgba(228, 7, 154, 0.815);
+      cursor: pointer;
+      transition: 0.2s;
+      position: relative;
+      z-index: 1;
+    }
+    .keypad button:hover { background: #ffe0ec; }
+    .keypad button.ok {
+      background-color: #00c17c;
+      color: white;
+      font-size: 24px;
+    }
+    .keypad button.cancel {
+      background-color: #f44;
+      color: white;
+      font-size: 24px;
+    }
+    .keypad button.pressed {
+      animation: pressEffect 0.25s ease;
+    }
+    #notice {
+      position: fixed;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      background: white;
+      color: #f106b7;
+      padding: 16px 24px;
+      border-radius: 16px;
+      font-size: 18px;
+      display: none;
+      z-index: 9999;
+      text-align: center;
+      animation: fadeInOut 3s ease forwards;
+      box-shadow: 0 10px 30px rgba(250, 5, 189, 0.932);
+    }
+    @keyframes fadeInOut {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.95); }
+      15%, 85% { opacity: 1; }
+      100% { opacity: 0; transform: translate(-50%, -60%) scale(1); }
+    }
+    @keyframes pressEffect {
+      0% { transform: scale(1); box-shadow: 0 0 0 rgba(250, 6, 230, 0.897); }
+      50% { transform: scale(1.15); box-shadow: 0 0 10px rgba(255, 105, 180, 0.815); }
+      100% { transform: scale(1); box-shadow: 0 0 0 rgba(216, 5, 121, 0.959); }
+    }
+    @keyframes pop { 50% { transform: scale(1.3); } }
+    @keyframes rotate { 50% { transform: rotate(20deg); } }
+    @keyframes wiggle { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+    @keyframes glow { 50% { box-shadow: 0 0 15px #f0f; } }
+    @keyframes shrink { 50% { transform: scale(0.7); } }
+    @keyframes tilt { 50% { transform: rotate(-15deg); } }
+    @keyframes bounce { 50% { transform: translateY(-10px); } }
+    @keyframes flip { 50% { transform: rotateY(180deg); } }
+    @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+    @keyframes pulse { 50% { transform: scale(1.2); opacity: 0.6; } }
+
+    .keypad button.effect-0 { animation: pop 0.3s ease; }
+    .keypad button.effect-1 { animation: rotate 0.3s ease; }
+    .keypad button.effect-2 { animation: wiggle 0.3s ease; }
+    .keypad button.effect-3 { animation: glow 0.3s ease; }
+    .keypad button.effect-4 { animation: shrink 0.3s ease; }
+    .keypad button.effect-5 { animation: tilt 0.3s ease; }
+    .keypad button.effect-6 { animation: bounce 0.3s ease; }
+    .keypad button.effect-7 { animation: flip 0.3s ease; }
+    .keypad button.effect-8 { animation: shake 0.3s ease; }
+    .keypad button.effect-9 { animation: pulse 0.3s ease; }
+
+    #rotate-alert {
+      display: none;
+      position: fixed;
+      z-index: 99999;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      background: rgb(253, 252, 252);
+      color: #0a0a0a;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      text-align: center;
+      font-size: 22px;
+    }
+
+    #rotate-alert img {
+      width: 200px;
+      animation: spinY 2.5s infinite ease-in-out;
+      transform-origin: center;
+      margin-bottom: 10px;
+    }
+    #rotate-alert p {
+      font-size: 30px;
+      font-weight: bold;
+      margin: 0;
+    }
+    @keyframes spinY {
+      0%,100% { transform: rotate(0); }
+      25% { transform: rotate(-15deg); }
+      75% { transform: rotate(15deg); }
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        flex-direction: column;
+        gap: 20px;
+        padding: 20px;
+      }
+      .side-image {
+        width: 180px;
+        height: 180px;
+      }
+    }
+    @media screen and (max-height: 450px) and (orientation: landscape) {
+      .container {
+        transform: scale(0.85);
+      }
+    }
+
+@keyframes rainbow-animate {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.keypad button,
+.side-image {
+  animation: rainbow-animate 5s linear infinite;
+  background-origin: border-box;
+}
+
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="side-image"></div>
+    <div class="main-box">
+      <div class="input-box">
+        <input type="password" id="password" placeholder="Nhập mật khẩu đi baby 😊" disabled />
+      </div>
+      <div class="keypad">
+        <button onclick="addDigit('1')">1</button>
+        <button onclick="addDigit('2')">2</button>
+        <button onclick="addDigit('3')">3</button>
+        <button onclick="addDigit('4')">4</button>
+        <button onclick="addDigit('5')">5</button>
+        <button onclick="addDigit('6')">6</button>
+        <button onclick="addDigit('7')">7</button>
+        <button onclick="addDigit('8')">8</button>
+        <button onclick="addDigit('9')">9</button>
+        <button class="cancel" onclick="clearPassword()">✕</button>
+        <button onclick="addDigit('0')">0</button>
+        <button class="ok" onclick="checkPassword()">✓</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="rotate-alert">
+    <img src="https://sf-static.upanhlaylink.com/img/image_2025080350e32132c7f6d1957a7af920eb488884.jpg" alt="Rotate Device" title="Xoay ngang màn hình để tiếp tục" />
+    <p>Xoay ngang điện thoại đi baby</p>
+  </div>
+
+  <div id="notice"></div>
+
+  <script>
+    const input = document.getElementById("password");
+    let currentPassword = "";
+
+    function addDigit(digit) {
+      if (currentPassword.length < 12) {
+        currentPassword += digit;
+        input.value = "*".repeat(currentPassword.length);
+        const btns = document.querySelectorAll('.keypad button');
+        btns.forEach(btn => {
+          if (btn.textContent === digit) {
+            const effect = `effect-${digit}`;
+            btn.classList.add(effect);
+            setTimeout(() => btn.classList.remove(effect), 300);
+          }
+        });
+      }
+    }
+
+    function clearPassword() {
+      currentPassword = "";
+      input.value = "";
+    }
+
+    function showNotice(text, color = "white") {
+      const notice = document.getElementById("notice");
+      notice.textContent = text;
+      notice.style.color = color;
+      notice.style.display = "block";
+      notice.style.animation = "none";
+      void notice.offsetWidth;
+      notice.style.animation = "fadeInOut 2.5s ease forwards";
+      setTimeout(() => notice.style.display = "none", 2500);
+    }
+
+    function checkPassword() {
+      const correct = "1310";
+      if (currentPassword === correct) {
+        showNotice("✅ Giỏi quá mật khẩu chính xác rồi😆", "#00ff88");
+        setTimeout(() => window.location.href = "birthday.html", 2000);
+      } else {
+        showNotice("❌ Tiếc quá sai mật khẩu mất rồi😓!", "#ff5e5e");
+        clearPassword();
+      }
+    }
+
+    function checkOrientation() {
+      const alertBox = document.getElementById("rotate-alert");
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+      if (isMobile && window.innerHeight > window.innerWidth) {
+        alertBox.style.display = "flex";
+      } else {
+        alertBox.style.display = "none";
+      }
+    }
+
+    window.addEventListener("load", checkOrientation);
+    window.addEventListener("resize", checkOrientation);
+    window.addEventListener("orientationchange", checkOrientation);
+  </script>
+</body>
+</html>
